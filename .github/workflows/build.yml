@@ -1,0 +1,40 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate platform files
+        run: flutter create --platforms=android --project-name azkar_app --org com.azkar .
+      - name: Download Quran text (Uthmani, Hafs - Madinah mushaf pagination)
+        run: |
+          mkdir -p assets
+          curl -fL --retry 5 --retry-delay 3 -o assets/quran.json https://api.alquran.cloud/v1/quran/quran-uthmani
+          python3 -c "import json;d=json.load(open('assets/quran.json',encoding='utf-8'))['data']['surahs'];assert len(d)==114 and sum(len(s['ayahs']) for s in d)==6236, 'bad quran data'"
+      - name: Apply sources, icon and Android settings
+        run: |
+          rm -rf test
+          cp app/pubspec.yaml pubspec.yaml
+          cp app/*.dart lib/
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r app/icons/* android/app/src/main/res/
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>/' $M
+          sed -i 's/android:label="[^"]*"/android:label="الأذكار والقرآن"/' $M
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azkar-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
