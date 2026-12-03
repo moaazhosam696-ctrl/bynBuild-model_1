@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,11 +32,25 @@ jobs:
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -r app/icons/* android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
-          sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>/' $M
+          sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"\/>/' $M
           sed -i 's/android:label="[^"]*"/android:label="الأذكار والقرآن"/' $M
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Build APK
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=REPO=${{ github.repository }}
+      - name: Sign APK with fixed key
+        run: |
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk release/unsigned.apk
+          zip -q -d release/unsigned.apk 'META-INF/*' || true
+          $BT/zipalign -f -p 4 release/unsigned.apk release/aligned.apk
+          $BT/apksigner sign --ks app/signing/release.jks --ks-type PKCS12 --ks-pass pass:azkar123456 --key-pass pass:azkar123456 --ks-key-alias azkar --out release/azkar.apk release/aligned.apk
+          $BT/apksigner verify release/azkar.apk
       - uses: actions/upload-artifact@v4
         with:
           name: azkar-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: release/azkar.apk
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" release/azkar.apk --title "v${{ github.run_number }}" --notes "Build ${{ github.run_number }}" --latest

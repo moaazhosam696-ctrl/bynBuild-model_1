@@ -6,6 +6,7 @@ import 'data.dart';
 import 'library.dart';
 import 'quran.dart';
 import 'theme.dart';
+import 'update.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +50,13 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => Updater.check(context));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: IndexedStack(index: tab, children: const [AdhkarPage(), QuranPage(), BooksPage(), LibraryPage()]),
