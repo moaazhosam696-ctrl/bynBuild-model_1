@@ -7,43 +7,26 @@ import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
-const kRepo = String.fromEnvironment('REPO');
+const _repo = String.fromEnvironment('REPO');
 
 class Updater {
   static bool _checked = false;
 
-  static void _snack(BuildContext c, String t) {
-    if (!c.mounted) return;
-    ScaffoldMessenger.of(c)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(t)));
-  }
-
-  static Future<void> check(BuildContext context, {bool manual = false}) async {
-    if (!manual && _checked) return;
-    if (kRepo.isEmpty) {
-      if (manual) _snack(context, 'فحص التحديثات غير مفعّل في هذا البناء');
-      return;
-    }
+  static Future<void> check(BuildContext context) async {
+    if (_checked || _repo.isEmpty) return;
     _checked = true;
     try {
       final info = await PackageInfo.fromPlatform();
       final current = int.tryParse(info.buildNumber) ?? 0;
       final r = await http
-          .get(Uri.parse('https://api.github.com/repos/$kRepo/releases/latest'),
+          .get(Uri.parse('https://api.github.com/repos/$_repo/releases/latest'),
               headers: {'Accept': 'application/vnd.github+json'})
           .timeout(const Duration(seconds: 15));
-      if (r.statusCode != 200) {
-        if (manual) _snack(context, 'تعذّر فحص التحديثات (${r.statusCode})');
-        return;
-      }
+      if (r.statusCode != 200) return;
       final j = jsonDecode(utf8.decode(r.bodyBytes));
       final tag = (j['tag_name'] ?? '').toString();
       final latest = int.tryParse(RegExp(r'\d+').stringMatch(tag) ?? '') ?? 0;
-      if (latest <= current) {
-        if (manual) _snack(context, 'أنت على آخر إصدار (${info.buildNumber})');
-        return;
-      }
+      if (latest <= current) return;
       final assets = (j['assets'] as List?) ?? [];
       String? url;
       for (final a in assets) {
@@ -58,9 +41,7 @@ class Updater {
         barrierDismissible: false,
         builder: (_) => _UpdateDialog(url: url!, version: latest),
       );
-    } catch (_) {
-      if (manual) _snack(context, 'تعذّر فحص التحديثات، تحقق من الإنترنت');
-    }
+    } catch (_) {}
   }
 }
 

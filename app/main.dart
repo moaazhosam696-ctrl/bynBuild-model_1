@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'auth.dart';
 import 'books.dart';
 import 'data.dart';
 import 'intro.dart';
@@ -40,7 +39,7 @@ class App extends StatelessWidget {
             indicatorColor: Color(0x44C9A24B),
           ),
         ),
-        home: const IntroPage(next: AuthGate(next: Home())),
+        home: const IntroPage(next: Home()),
       );
 }
 
@@ -80,22 +79,7 @@ class AdhkarPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          Stack(children: [
-            const Header('الأذكار والأدعية', 'أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ'),
-            Positioned(
-              top: 0,
-              left: 4,
-              child: SafeArea(
-                child: profileButton(
-                  context,
-                  () => Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const AuthGate(next: Home())),
-                    (r) => false,
-                  ),
-                ),
-              ),
-            ),
-          ]),
+          const Header('الأذكار والأدعية', 'أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ'),
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(12),

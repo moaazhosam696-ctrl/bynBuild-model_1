@@ -71,18 +71,6 @@ class Library extends ChangeNotifier {
     notifyListeners();
     await _save();
   }
-
-  Future<void> removeAll() async {
-    for (final b in books) {
-      try {
-        final f = File(b.path);
-        if (f.existsSync()) f.deleteSync();
-      } catch (_) {}
-    }
-    books = [];
-    notifyListeners();
-    await _save();
-  }
 }
 
 String fmtSize(int bytes) {
