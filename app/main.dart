@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'books.dart';
 import 'data.dart';
+import 'intro.dart';
 import 'library.dart';
 import 'quran.dart';
 import 'theme.dart';
@@ -38,7 +39,7 @@ class App extends StatelessWidget {
             indicatorColor: Color(0x44C9A24B),
           ),
         ),
-        home: const Home(),
+        home: const IntroPage(next: Home()),
       );
 }
 

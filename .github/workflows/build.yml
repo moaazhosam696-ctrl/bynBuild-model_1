@@ -29,6 +29,7 @@ jobs:
           rm -rf test
           cp app/pubspec.yaml pubspec.yaml
           cp app/*.dart lib/
+          cp app/intro.mp3 assets/intro.mp3
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -r app/icons/* android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
