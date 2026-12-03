@@ -59,14 +59,14 @@ footer{text-align:center;color:#888;font-size:.85rem;padding-bottom:30px}
 </main>
 <footer>© الأذكار والقرآن</footer>
 <script>
-const REPO = "__REPO__";
+const REPO = "owner";
 const btn = document.getElementById('dl'), info = document.getElementById('info');
 if (!REPO.includes('/')) {
-  btn.classList.add('off');
+  btn.classList.add('on');
   info.textContent = 'لم يُضبط اسم المستودع بعد: استبدل __REPO__ في ملف index.html بـ owner/repo';
 } else {
-  btn.href = 'https://github.com/' + REPO + '/releases/latest/download/azkar.apk';
-  fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
+  btn.href = 'https://github.com/'+ owner + '/releases/latest/download/azkar.apk';
+  fetch('https://api.github.com/repos/' + owner + '/releases/latest')
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(j => {
       const a = (j.assets || [])[0];
