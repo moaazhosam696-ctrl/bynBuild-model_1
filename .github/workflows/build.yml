@@ -55,3 +55,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v${{ github.run_number }}" release/azkar.apk --title "v${{ github.run_number }}" --notes "Build ${{ github.run_number }}" --latest
+      - name: Build website package for hosting
+        run: |
+          mkdir -p out
+          cp -r site/. out/
+          sed -i "s#__REPO__#${{ github.repository }}#g" out/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azkar-site
+          path: out/
+          include-hidden-files: true

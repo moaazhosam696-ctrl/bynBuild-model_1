@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأذكار والقرآن - تحميل التطبيق</title>
+<meta name="description" content="تطبيق الأذكار والقرآن الكريم والبحث عن الكتب وتحميلها بصيغة PDF">
+<link rel="icon" href="icon.png">
+<style>
+:root{--green:#0B5D3B;--deep:#063D27;--gold:#C9A24B;--cream:#FBF6E9;--paper:#FFFDF7;--text:#1B1B1B}
+@media (prefers-color-scheme:dark){:root{--cream:#0f1a14;--paper:#16241c;--text:#f1ede0}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--cream);color:var(--text);line-height:1.8}
+header{background:linear-gradient(var(--green),var(--deep));color:#FBF6E9;text-align:center;padding:44px 20px 56px;border-radius:0 0 32px 32px}
+header img{width:110px;height:110px;border-radius:26px;border:3px solid var(--gold);background:#fff}
+h1{margin:14px 0 4px;font-size:2rem}
+.bis{color:var(--gold);font-size:1.25rem}
+main{max-width:760px;margin:-28px auto 40px;padding:0 16px}
+.card{background:var(--paper);border:1px solid rgba(201,162,75,.5);border-radius:18px;padding:20px;margin-bottom:16px}
+.btn{display:block;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:1.15rem;padding:15px;border-radius:30px;border:2px solid var(--gold)}
+.btn.off{opacity:.5;pointer-events:none}
+#info{text-align:center;color:#777;margin-top:10px;min-height:1.6em}
+ul{padding-inline-start:22px;margin:8px 0}
+h2{margin:0 0 6px;color:var(--green);font-size:1.25rem}
+@media (prefers-color-scheme:dark){h2{color:var(--gold)}}
+footer{text-align:center;color:#888;font-size:.85rem;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="أيقونة التطبيق">
+  <div class="bis">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+  <h1>الأذكار والقرآن</h1>
+  <div>أذكار حصنٌ لكل مُسلِم</div>
+</header>
+<main>
+  <div class="card">
+    <a id="dl" class="btn" href="#">تحميل التطبيق للأندرويد (APK)</a>
+    <div id="info"></div>
+  </div>
+  <div class="card">
+    <h2>مميزات التطبيق</h2>
+    <ul>
+      <li>أذكار الصباح والمساء والنوم والاستيقاظ وبعد الصلاة والأدعية</li>
+      <li>القرآن الكريم كاملًا برواية حفص، ويعمل بدون إنترنت</li>
+      <li>البحث عن الكتب بالعنوان أو الفكرة وتحميلها بصيغة PDF</li>
+      <li>مكتبة لحفظ كتبك على جهازك</li>
+      <li>تحديث تلقائي عند صدور نسخة جديدة</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>طريقة التثبيت</h2>
+    <ul>
+      <li>حمّل الملف من الزر أعلاه ثم افتحه.</li>
+      <li>إن ظهرت رسالة منع، اسمح بالتثبيت من هذا المصدر من الإعدادات ثم أعد المحاولة.</li>
+      <li>إن كانت عندك نسخة قديمة مثبّتة بتوقيع مختلف فاحذفها أولًا.</li>
+    </ul>
+  </div>
+</main>
+<footer>© الأذكار والقرآن</footer>
+<script>
+const REPO = "__REPO__";
+const btn = document.getElementById('dl'), info = document.getElementById('info');
+if (!REPO.includes('/')) {
+  btn.classList.add('off');
+  info.textContent = 'لم يُضبط اسم المستودع بعد: استبدل __REPO__ في ملف index.html بـ owner/repo';
+} else {
+  btn.href = 'https://github.com/' + REPO + '/releases/latest/download/azkar.apk';
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => {
+      const a = (j.assets || [])[0];
+      const parts = ['الإصدار ' + String(j.tag_name || '').replace(/^v/, ''), String(j.published_at || '').slice(0, 10)];
+      if (a && a.size) parts.push((a.size / 1048576).toFixed(1) + ' م.ب');
+      info.textContent = parts.filter(Boolean).join(' • ');
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
